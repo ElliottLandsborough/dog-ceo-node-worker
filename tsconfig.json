@@ -8,9 +8,8 @@
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
-    "baseUrl": "./",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     },
     "skipLibCheck": true
   },
