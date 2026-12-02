@@ -1,27 +1,36 @@
 version: 2.1
 
 orbs:
-  node: circleci/node@5
+  node: circleci/node@7.2.1
+  codecov: codecov/codecov@6.1.0
 
 jobs:
   test:
     docker:
+      # Wrangler 4 needs Node >= 22.12; "lts" tracks the current LTS release
       - image: cimg/node:lts
     steps:
       - checkout
       - node/install-packages:
-          pkg-manager: "npm"
+          pkg-manager: npm
+      - run:
+          name: Type check
+          command: npm run types:check
+      - run:
+          name: Check formatting
+          command: npx prettier --check .
       - run:
           name: Run tests
-          command: npm run test
+          command: npm test
       - run:
-          name: Codecov
-          command: |
-            curl -Os https://uploader.codecov.io/latest/linux/codecov
-            chmod +x codecov
-            ./codecov 
+          name: Check the Worker bundles
+          command: npm run build
+      - store_artifacts:
+          path: coverage
+      - codecov/upload:
+          files: coverage/lcov.info
 
 workflows:
-  sample:
+  test:
     jobs:
       - test
