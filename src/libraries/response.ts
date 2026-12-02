@@ -3,63 +3,49 @@ export interface Alt {
   altText: string;
 }
 
-let headers = {
-  "content-type": "application/json;charset=UTF-8",
-  "access-control-allow-origin": "*",
-  // Cache for 6 hours
-  "cache-control": "s-maxage=21600, max-age=21600",
-};
+// Cache for 6 hours
+const CACHE = "s-maxage=21600, max-age=21600";
+const NO_CACHE = "no-store";
+
+// Build a new headers object for every response. Sharing one object between
+// responses let a "no cache" response switch caching off for every later one.
+function jsonResponse(message: unknown, cacheControl: string): Response {
+  const json = JSON.stringify({ status: "success", message: message });
+  return new Response(json, {
+    headers: {
+      "content-type": "application/json;charset=UTF-8",
+      "access-control-allow-origin": "*",
+      "cache-control": cacheControl,
+    },
+  });
+}
 
 export function responseTwoDimensional(data: {
   [k: string]: string[];
 }): Response {
-  const json = JSON.stringify({ status: "success", message: data });
-  return new Response(json, { headers: headers });
+  return jsonResponse(data, CACHE);
 }
 
 export function responseTwoDimensionalNoCache(data: {
   [k: string]: string[];
 }): Response {
-  const json = JSON.stringify({ status: "success", message: data });
-  headers["cache-control"] = "no-store";
-  return new Response(json, { headers: headers });
+  return jsonResponse(data, NO_CACHE);
 }
-
-/*
-export function responseTwoDimensionalWithAlt(data: Alt[]): Response {
-	const json = JSON.stringify({'status': 'success', 'message': data});
-	return new Response(json, {headers: headers})
-}
-*/
 
 export function responseTwoDimensionalWithAltNoCache(data: Alt[]): Response {
-  const json = JSON.stringify({ status: "success", message: data });
-  headers["cache-control"] = "no-store";
-  return new Response(json, { headers: headers });
+  return jsonResponse(data, NO_CACHE);
 }
 
 export function responseOneDimensional(data: string[]): Response {
-  const json = JSON.stringify({ status: "success", message: data });
-  return new Response(json, { headers: headers });
+  return jsonResponse(data, CACHE);
 }
 
 export function responseOneDimensionalNoCache(data: string[]): Response {
-  const json = JSON.stringify({ status: "success", message: data });
-  headers["cache-control"] = "no-store";
-  return new Response(json, { headers: headers });
+  return jsonResponse(data, NO_CACHE);
 }
-
-/*
-export function responseString(data: string): Response {
-	const json = JSON.stringify({'status': 'success', 'message': data});
-	return new Response(json, {headers: headers})
-}
-*/
 
 export function responseStringNoCache(data: string): Response {
-  const json = JSON.stringify({ status: "success", message: data });
-  headers["cache-control"] = "no-store";
-  return new Response(json, { headers: headers });
+  return jsonResponse(data, NO_CACHE);
 }
 
 export function routeNotFound(): Response {
