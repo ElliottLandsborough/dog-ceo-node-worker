@@ -1,7 +1,7 @@
 import { Env } from "@/libraries/data";
 
 declare global {
-    function getMiniflareBindings(): Env;
+  function getMiniflareBindings(): Env;
 }
 
 export {};

@@ -1,1 +1,1 @@
-declare module '@medley/router';
+declare module "@medley/router";
