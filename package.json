@@ -8,7 +8,7 @@
     "@types/jest": "^27.5.2",
     "@types/node": "^18.11.18",
     "aws-sdk-client-mock": "^4.1.0",
-    "esbuild": "^0.14.41",
+    "esbuild": "^0.28.2",
     "jest": "^28.1.0",
     "jest-environment-miniflare": "^2.5.0",
     "miniflare": "^2.5.0",
