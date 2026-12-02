@@ -15,10 +15,13 @@ export default {
     "^uuid$": "uuid",
   },
   preset: "ts-jest/presets/default-esm",
-  globals: {
-    "ts-jest": {
-      tsconfig: "test/tsconfig.json",
-      useESM: true,
-    },
+  transform: {
+    "^.+\\.tsx?$": [
+      "ts-jest",
+      {
+        tsconfig: "test/tsconfig.json",
+        useESM: true,
+      },
+    ],
   },
 };
