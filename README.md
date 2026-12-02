@@ -67,15 +67,15 @@ Get 10 random breeds including any sub breeds.
 
 #### /breeds/list
 
-List all master breed names.
+List all main breed names.
 
 #### /breeds/list/random
 
-Get single random master breed.
+Get single random main breed.
 
 #### /breeds/list/random/10
 
-Get 10 random master breeds.
+Get 10 random main breeds.
 
 #### /breed/{breed}/list
 
@@ -91,7 +91,7 @@ List 10 random sub breeds.
 
 #### /breed/{breed}
 
-Get master breed info (data is incomplete, see content folder).
+Get main breed info (data is incomplete, see content folder).
 
 #### /breed/{breed}/{breed2}
 
