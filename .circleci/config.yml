@@ -2,7 +2,6 @@ version: 2.1
 
 orbs:
   node: circleci/node@7.2.1
-  codecov: codecov/codecov@6.1.0
 
 jobs:
   test:
@@ -27,8 +26,6 @@ jobs:
           command: npm run build
       - store_artifacts:
           path: coverage
-      - codecov/upload:
-          files: coverage/lcov.info
 
 workflows:
   test:
