@@ -3,10 +3,10 @@ import { S3Client } from "@aws-sdk/client-s3";
 export default {
     testEnvironment: "miniflare",
     testEnvironmentOptions: {
-        // modules: true,
-        bindings: { R2_BUCKET: "TESTBUCKET", S3_CLIENT: S3Client},
-        //r2Buckets: ["TESTBUCKET"],
+        bindings: { R2_BUCKET: "TESTBUCKET", S3_CLIENT: S3Client },
         kvNamespaces: ["DOGSTUFF"],
+        // Don't resolve "browser" builds; the new AWS SDK maps those to ESM-only files
+        customExportConditions: ["worker", "node", "require", "default"],
     },
     collectCoverageFrom: [
         "src/**/*.{js,jsx,ts,tsx}",
@@ -15,7 +15,6 @@ export default {
     moduleNameMapper: {
         "^@/(.*)$": "<rootDir>/src/$1",
         "^(\\.{1,2}/.*)\\.js$": "$1",
-        // https://stackoverflow.com/questions/73203367/jest-syntaxerror-unexpected-token-export-with-uuid-library
         "^uuid$": "uuid"
     },
     preset: "ts-jest/presets/default-esm",
