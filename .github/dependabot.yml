@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      # Cloudflare tooling must move together (and workers-types publishes almost daily)
+      cloudflare:
+        patterns:
+          - "wrangler"
+          - "@cloudflare/*"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+      aws:
+        patterns:
+          - "@aws-sdk/*"
+          - "aws-sdk-client-mock"
+      # Everything else: batch minor/patch into one PR; majors get their own
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
