@@ -1,11 +1,13 @@
 import { expect, test } from "vitest";
 import {
+  breedNotFound,
   responseOneDimensional,
   responseOneDimensionalNoCache,
   responseStringNoCache,
   responseTwoDimensional,
   responseTwoDimensionalNoCache,
   responseTwoDimensionalWithAltNoCache,
+  routeNotFound,
 } from "@/libraries/response";
 
 const CACHED = "s-maxage=21600, max-age=21600";
@@ -46,4 +48,27 @@ test("success responses are JSON with CORS", async () => {
     status: "success",
     message: "hound",
   });
+});
+
+test("breed not found is a JSON 404 with CORS and no caching", async () => {
+  const res = breedNotFound();
+
+  expect(res.status).toBe(404);
+  expect(res.headers.get("content-type")).toBe(
+    "application/json;charset=UTF-8",
+  );
+  expect(res.headers.get("access-control-allow-origin")).toBe("*");
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  expect(await res.json()).toStrictEqual({
+    status: "error",
+    message: "Breed not found.",
+  });
+});
+
+test("route not found allows cross-origin requests", async () => {
+  const res = routeNotFound();
+
+  expect(res.status).toBe(404);
+  expect(res.headers.get("access-control-allow-origin")).toBe("*");
+  expect(await res.text()).toBe("No matching route.");
 });
