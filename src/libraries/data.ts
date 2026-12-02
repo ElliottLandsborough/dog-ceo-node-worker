@@ -61,7 +61,7 @@ export async function getCommonPrefixesByDelimeterAndPrefix(
       }
     }
 
-    saveDataToCache(env, cacheKey, JSON.stringify(elements));
+    await saveDataToCache(env, cacheKey, JSON.stringify(elements));
   }
 
   return elements;
@@ -100,7 +100,7 @@ export async function getObjectsByPrefix(
       }
     }
 
-    saveDataToCache(env, cacheKey, JSON.stringify(elements));
+    await saveDataToCache(env, cacheKey, JSON.stringify(elements));
   }
 
   return elements;

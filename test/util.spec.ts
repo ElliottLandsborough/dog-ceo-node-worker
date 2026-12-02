@@ -1,4 +1,5 @@
-import { shuffle, capitalizeFirstLetter } from "@/libraries/util";
+import { expect, test } from "vitest";
+import { capitalizeFirstLetter } from "@/libraries/util";
 
 test("should capitalize first letter", async () => {
   const string1 = "capital";

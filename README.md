@@ -29,9 +29,12 @@ This current version is using cloudflare workers. [The old PHP version can be fo
 
 ### Develop
 
+Requires Node.js 22.12 or later. Copy `.dev.vars.example` to `.dev.vars` and fill in the R2 credentials, then:
+
 ```bash
 npm install
-npm run dev:remote
+npm run dev          # local, using workerd
+npm run dev:remote   # on Cloudflare's network
 ```
 
 ### Deploy

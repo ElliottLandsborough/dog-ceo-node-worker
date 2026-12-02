@@ -1,8 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["@cloudflare/workers-types", "jest", "../bindings"]
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
   },
-  "include": ["../src/**/*", "**/*"],
-  "skipLibCheck": true,
+  "include": ["../src/**/*", "../bindings.d.ts", "**/*"]
 }

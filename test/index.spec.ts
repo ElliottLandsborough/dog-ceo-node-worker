@@ -1,4 +1,7 @@
+import { env as workerEnv } from "cloudflare:workers";
+import { beforeEach, expect, test } from "vitest";
 import { handleRequest } from "@/index";
+import type { Env } from "@/libraries/data";
 import {
   ListObjectsV2Command,
   S3Client,
@@ -6,9 +9,21 @@ import {
 } from "@aws-sdk/client-s3";
 import { mockClient } from "aws-sdk-client-mock";
 
+// Copy of the bindings so each test can swap in its own S3_CLIENT
+function getTestEnv(): Env {
+  return { ...workerEnv } as Env;
+}
+
+// The worker caches S3 listings in KV. Storage is shared across tests in a
+// file, so clear it to stop one test's cached data leaking into the next.
+beforeEach(async () => {
+  const { keys } = await workerEnv.DOGSTUFF.list();
+  await Promise.all(keys.map((key) => workerEnv.DOGSTUFF.delete(key.name)));
+});
+
 // 404
 test("should send 404", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
   const res = await handleRequest(new Request("http://localhost"), env);
   expect(res.status).toBe(404);
   expect(await res.text()).toContain("No matching route.");
@@ -16,20 +31,18 @@ test("should send 404", async () => {
 
 // api/breeds/list/all
 test("should get list of all breeds", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound" },
-        { Prefix: "breeds/hound-something" },
-        { Prefix: "breeds/hound" },
-        { Prefix: "breeds/hound-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound" },
+      { Prefix: "breeds/hound-something" },
+      { Prefix: "breeds/hound" },
+      { Prefix: "breeds/hound-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -47,20 +60,18 @@ test("should get list of all breeds", async () => {
 
 // api/breeds/list/all/random
 test("api/breeds/list/all/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound" },
-        { Prefix: "breeds/hound-something" },
-        { Prefix: "breeds/hound" },
-        { Prefix: "breeds/hound-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound" },
+      { Prefix: "breeds/hound-something" },
+      { Prefix: "breeds/hound" },
+      { Prefix: "breeds/hound-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -78,7 +89,7 @@ test("api/breeds/list/all/random", async () => {
 
 // api/breeds/list/all/random
 test("api/breeds/list/all/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -104,21 +115,19 @@ test("api/breeds/list/all/random", async () => {
 
 // api/breeds/list/all/random/3
 test("api/breeds/list/all/random/3", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound2" },
-        { Prefix: "breeds/hound3" },
-        { Prefix: "breeds/hound4" },
-        { Prefix: "breeds/hound5-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound2" },
+      { Prefix: "breeds/hound3" },
+      { Prefix: "breeds/hound4" },
+      { Prefix: "breeds/hound5-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -135,18 +144,16 @@ test("api/breeds/list/all/random/3", async () => {
 
 // api/breeds/list
 test("api/breeds/list", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound5-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound5-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -165,18 +172,16 @@ test("api/breeds/list", async () => {
 
 // api/breeds/list/random
 test("api/breeds/list/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound1-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound1-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -195,7 +200,7 @@ test("api/breeds/list/random", async () => {
 
 // api/breeds/list/random
 test("api/breeds/list/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -221,21 +226,19 @@ test("api/breeds/list/random", async () => {
 
 // api/breeds/list/random/3
 test("api/breeds/list/random/4", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound2" },
-        { Prefix: "breeds/hound3" },
-        { Prefix: "breeds/hound4" },
-        { Prefix: "breeds/hound5-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound2" },
+      { Prefix: "breeds/hound3" },
+      { Prefix: "breeds/hound4" },
+      { Prefix: "breeds/hound5-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -254,22 +257,20 @@ test("api/breeds/list/random/4", async () => {
 
 // /api/breed/:breed1/list
 test("api/breed/:breed1/list", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound2" },
-        { Prefix: "breeds/hound3-lol1" },
-        { Prefix: "breeds/hound3-lol2" },
-        { Prefix: "breeds/hound4" },
-        { Prefix: "breeds/hound5-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound2" },
+      { Prefix: "breeds/hound3-lol1" },
+      { Prefix: "breeds/hound3-lol2" },
+      { Prefix: "breeds/hound4" },
+      { Prefix: "breeds/hound5-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -288,7 +289,7 @@ test("api/breed/:breed1/list", async () => {
 
 // /api/breed/BADBREED/list
 test("api/breed/BADBREED/list", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -316,22 +317,20 @@ test("api/breed/BADBREED/list", async () => {
 
 // /api/breed/:breed1/list/random
 test("api/breed/:breed1/list/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound2" },
-        { Prefix: "breeds/hound3-lol1" },
-        { Prefix: "breeds/hound3" },
-        { Prefix: "breeds/hound4" },
-        { Prefix: "breeds/hound5-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound2" },
+      { Prefix: "breeds/hound3-lol1" },
+      { Prefix: "breeds/hound3" },
+      { Prefix: "breeds/hound4" },
+      { Prefix: "breeds/hound5-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -350,7 +349,7 @@ test("api/breed/:breed1/list/random", async () => {
 
 // /api/breed/:breed1/list/random
 test("api/breed/:breed1/list/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -376,22 +375,20 @@ test("api/breed/:breed1/list/random", async () => {
 
 // /api/breed/:breed1/list/random/3
 test("api/breed/:breed1/list/random/3", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [
-        { Prefix: "breeds/hound1" },
-        { Prefix: "breeds/hound2" },
-        { Prefix: "breeds/hound3-lol1" },
-        { Prefix: "breeds/hound3" },
-        { Prefix: "breeds/hound4" },
-        { Prefix: "breeds/hound5-somethingelse" },
-      ] as CommonPrefix[],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [
+      { Prefix: "breeds/hound1" },
+      { Prefix: "breeds/hound2" },
+      { Prefix: "breeds/hound3-lol1" },
+      { Prefix: "breeds/hound3" },
+      { Prefix: "breeds/hound4" },
+      { Prefix: "breeds/hound5-somethingelse" },
+    ] as CommonPrefix[],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -410,16 +407,14 @@ test("api/breed/:breed1/list/random/3", async () => {
 
 // /api/breeds/image/random
 test("api/breeds/image/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [{ Key: "breeds/hound1/lol123.jpg" }],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [{ Key: "breeds/hound1/lol123.jpg" }],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -438,23 +433,21 @@ test("api/breeds/image/random", async () => {
 
 // /api/breeds/image/random/99999
 test("api/breeds/image/random/99999", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -474,23 +467,21 @@ test("api/breeds/image/random/99999", async () => {
 
 // /api/breeds/image/random/2
 test("api/breeds/image/random/2", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -510,24 +501,22 @@ test("api/breeds/image/random/2", async () => {
 
 // /api/breeds/image/random/99999/alt
 test("api/breeds/image/random/99999/alt", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-        { Key: "breeds/hound1/lol123.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+      { Key: "breeds/hound1/lol123.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -549,23 +538,21 @@ test("api/breeds/image/random/99999/alt", async () => {
 
 // /api/breed/:breed1/images
 test("/api/breed/:breed1/images", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -587,23 +574,21 @@ test("/api/breed/:breed1/images", async () => {
 
 // /api/breed/:breed1/images/random
 test("/api/breed/:breed1/images/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -620,23 +605,21 @@ test("/api/breed/:breed1/images/random", async () => {
 
 // /api/breed/:breed1/images/random/2
 test("/api/breed/:breed1/images/random/2", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -658,23 +641,21 @@ test("/api/breed/:breed1/images/random/2", async () => {
 
 // /api/breed/:breed1/images/random/2/alt
 test("/api/breed/:breed1/images/random/2/alt", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
-  s3Mock
-    .on(ListObjectsV2Command)
-    .resolves({
-      CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
-      Contents: [
-        { Key: "breeds/hound1/lol123.jpg" },
-        { Key: "breeds/hound1/lol1234.jpg" },
-        { Key: "breeds/hound1/lol1235.jpg" },
-        { Key: "breeds/hound1/lol1236.jpg" },
-        { Key: "breeds/hound1/lol1237.jpg" },
-        { Key: "breeds/hound1/lol1238.jpg" },
-      ],
-    });
+  s3Mock.on(ListObjectsV2Command).resolves({
+    CommonPrefixes: [{ Prefix: "breeds/hound1" }] as CommonPrefix[],
+    Contents: [
+      { Key: "breeds/hound1/lol123.jpg" },
+      { Key: "breeds/hound1/lol1234.jpg" },
+      { Key: "breeds/hound1/lol1235.jpg" },
+      { Key: "breeds/hound1/lol1236.jpg" },
+      { Key: "breeds/hound1/lol1237.jpg" },
+      { Key: "breeds/hound1/lol1238.jpg" },
+    ],
+  });
 
   env.S3_CLIENT = new S3Client({});
 
@@ -697,7 +678,7 @@ test("/api/breed/:breed1/images/random/2/alt", async () => {
 
 // /api/breed/:breed1/:breed2/images
 test("/api/breed/:breed1/:breed2/images", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -734,7 +715,7 @@ test("/api/breed/:breed1/:breed2/images", async () => {
 
 // /api/breed/BAD1/BAD2/images
 test("/api/breed/BAD1/BAD2/images", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -767,7 +748,7 @@ test("/api/breed/BAD1/BAD2/images", async () => {
 
 // /api/breed/:breed1/:breed2/images/random
 test("/api/breed/:breed1/:breed2/images/random", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -803,7 +784,7 @@ test("/api/breed/:breed1/:breed2/images/random", async () => {
 
 // /api/breed/:breed1/:breed2/images/random/10
 test("/api/breed/:breed1/:breed2/images/random/10", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
@@ -837,7 +818,7 @@ test("/api/breed/:breed1/:breed2/images/random/10", async () => {
 
 // /api/breed/:breed1/:breed2/images/random/9999/alt
 test("/api/breed/:breed1/:breed2/images/random/9999/alt", async () => {
-  const env = getMiniflareBindings();
+  const env = getTestEnv();
 
   const s3Mock = mockClient(S3Client);
 
