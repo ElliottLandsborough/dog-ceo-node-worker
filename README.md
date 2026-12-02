@@ -8,7 +8,7 @@ This depends on cloudflare workers. [The PHP version can be found here](https://
 [![CircleCI](https://dl.circleci.com/status-badge/img/circleci/AE794oGvVf6X3TA8Q3K9s/VnATTx2Uxfk8FnWqqSzCc4/tree/main.svg?style=svg&circle-token=CCIPRJ_U5rg5u1TM6ncCxpPdMDLPU_a9f59c2ec33a92eee4f9187beeb35e7504441fcf)](https://dl.circleci.com/status-badge/redirect/circleci/AE794oGvVf6X3TA8Q3K9s/VnATTx2Uxfk8FnWqqSzCc4/tree/main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Maintainability](https://qlty.sh/gh/ElliottLandsborough/projects/dog-ceo-node-worker/maintainability.svg)](https://qlty.sh/gh/ElliottLandsborough/projects/dog-ceo-node-worker)
-[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=elliottlandsborough_dog-ceo-node-worker&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=elliottlandsborough_dog-ceo-node-worker)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=elliottlandsborough_dog-ceo-node-worker&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=elliottlandsborough_dog-ceo-node-worker)
 
 ## Info
 
