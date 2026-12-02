@@ -1,4 +1,8 @@
-# dog.ceo API
+# dog.ceo API node worker
+
+**[Buy me a coffee and support the API](https://buymeacoffee.com/elliottlan)**
+
+[![CircleCI](https://dl.circleci.com/status-badge/img/circleci/AE794oGvVf6X3TA8Q3K9s/VnATTx2Uxfk8FnWqqSzCc4/tree/main.svg?style=svg&circle-token=CCIPRJ_U5rg5u1TM6ncCxpPdMDLPU_a9f59c2ec33a92eee4f9187beeb35e7504441fcf)](https://dl.circleci.com/status-badge/redirect/circleci/AE794oGvVf6X3TA8Q3K9s/VnATTx2Uxfk8FnWqqSzCc4/tree/main)
 
 This current version is using cloudflare workers. [The old PHP version can be found here](https://github.com/ElliottLandsborough/dog-ceo-api).
 
