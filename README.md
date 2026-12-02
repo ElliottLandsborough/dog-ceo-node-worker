@@ -7,8 +7,8 @@ This depends on cloudflare workers. [The PHP version can be found here](https://
 [![codecov](https://codecov.io/gh/ElliottLandsborough/dog-ceo-node-worker/graph/badge.svg?token=C5J8DCB12S)](https://codecov.io/gh/ElliottLandsborough/dog-ceo-node-worker)
 [![CircleCI](https://dl.circleci.com/status-badge/img/circleci/AE794oGvVf6X3TA8Q3K9s/VnATTx2Uxfk8FnWqqSzCc4/tree/main.svg?style=svg&circle-token=CCIPRJ_U5rg5u1TM6ncCxpPdMDLPU_a9f59c2ec33a92eee4f9187beeb35e7504441fcf)](https://dl.circleci.com/status-badge/redirect/circleci/AE794oGvVf6X3TA8Q3K9s/VnATTx2Uxfk8FnWqqSzCc4/tree/main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Maintainability](https://api.codeclimate.com/v1/badges/350767ac49221209a1e3/maintainability)](https://codeclimate.com/github/dog-ceo/dog-ceo-node-worker/maintainability)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=dog-ceo_dog-ceo-node-worker&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=dog-ceo_dog-ceo-node-worker)
+[![Maintainability](https://qlty.sh/gh/ElliottLandsborough/projects/dog-ceo-node-worker/maintainability.svg)](https://qlty.sh/gh/ElliottLandsborough/projects/dog-ceo-node-worker)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=elliottlandsborough_dog-ceo-node-worker&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=elliottlandsborough_dog-ceo-node-worker)
 
 ## Info
 
