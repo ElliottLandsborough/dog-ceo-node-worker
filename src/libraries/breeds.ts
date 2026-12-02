@@ -395,18 +395,10 @@ export function shuffleBreedsMap(
 
   const result: Map<string, string[]> = new Map();
 
-  keys.forEach(function (item: string) {
-    let value = breeds.get(item);
-
-    // Unreachable code but still here to make TS happy
-    if (!value) {
-      value = [];
-    }
-
-    if (breeds.has(item)) {
-      result.set(item, value);
-    }
-  });
+  for (const key of keys) {
+    // Every key came from breeds, so the value is always there
+    result.set(key, breeds.get(key) as string[]);
+  }
 
   return result;
 }
