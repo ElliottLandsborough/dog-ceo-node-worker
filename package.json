@@ -29,7 +29,7 @@
     "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.0"
   },
   "keywords": [],
   "author": "",
