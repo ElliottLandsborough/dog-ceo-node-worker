@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       remoteBindings: false,
-      wrangler: { configPath: "./wrangler.toml" },
+      wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         // Test-only values; the real ones come from .dev.vars / secrets
         bindings: {

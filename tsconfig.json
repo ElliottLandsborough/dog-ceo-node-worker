@@ -3,15 +3,16 @@
     "target": "esnext",
     "module": "esnext",
     "lib": ["esnext"],
-    "types": ["@cloudflare/workers-types"],
+    "types": [],
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
+    "isolatedModules": true,
     "esModuleInterop": true,
     "paths": {
       "@/*": ["./src/*"]
     },
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "bindings.d.ts"]
+  "include": ["src/**/*", "bindings.d.ts", "worker-configuration.d.ts"]
 }

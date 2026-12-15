@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dog-ceo-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+  },
+  // Set with `wrangler secret put <NAME>`; locally they come from .dev.vars
+  "secrets": {
+    "required": [
+      "R2_API",
+      "R2_BUCKET",
+      "R2_ACCESS_KEY_ID",
+      "R2_SECRET_ACCESS_KEY",
+    ],
+  },
+  // wrangler kv namespace create DOGSTUFF
+  "kv_namespaces": [
+    {
+      "binding": "DOGSTUFF",
+      "id": "72a6b702f86f456ebed626ee126f13f3",
+      "preview_id": "bf9ab5a9680a46cb9daebf0bd50ab454",
+    },
+  ],
+  "env": {
+    "production": {
+      // Named environments don't inherit secrets or bindings
+      "secrets": {
+        "required": [
+          "R2_API",
+          "R2_BUCKET",
+          "R2_ACCESS_KEY_ID",
+          "R2_SECRET_ACCESS_KEY",
+        ],
+      },
+      "kv_namespaces": [
+        {
+          "binding": "DOGSTUFF",
+          "id": "72a6b702f86f456ebed626ee126f13f3",
+        },
+      ],
+    },
+  },
+}

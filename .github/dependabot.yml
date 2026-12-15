@@ -6,8 +6,12 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    # Wait a few days before taking a new release, so a compromised or broken
+    # publish is usually caught and pulled first. Security updates skip this.
+    cooldown:
+      default-days: 3
     groups:
-      # Cloudflare tooling must move together (and workers-types publishes almost daily)
+      # Cloudflare tooling (wrangler, vitest-plugin, miniflare) must move together
       cloudflare:
         patterns:
           - "wrangler"
@@ -29,3 +33,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"

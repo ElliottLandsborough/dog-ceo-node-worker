@@ -39,6 +39,8 @@ npm run dev          # local, using workerd
 npm run dev:remote   # on Cloudflare's network
 ```
 
+After changing `wrangler.jsonc` (bindings, secrets or `compatibility_date`), or after upgrading Wrangler, run `npm run types` to regenerate `worker-configuration.d.ts` and commit it. CI fails if it is out of date.
+
 ### Deploy
 
 ```bash

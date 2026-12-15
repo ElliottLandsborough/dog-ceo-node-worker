@@ -1,7 +1,7 @@
 version: 2.1
 
 orbs:
-  node: circleci/node@7.2.1
+  node: circleci/node@7.3.0
 
 jobs:
   test:
@@ -17,7 +17,7 @@ jobs:
           command: npm run types:check
       - run:
           name: Check formatting
-          command: npx prettier --check .
+          command: npm run format:check
       - run:
           name: Run tests
           command: npm test

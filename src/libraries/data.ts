@@ -2,13 +2,10 @@ import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 
 const cdnPrefix = "https://images.dog.ceo/";
 
-export interface Env {
+// Bindings and secrets come from the generated worker-configuration.d.ts
+// (`npm run types`); the S3 client is attached per request in src/index.ts
+export interface Env extends Cloudflare.Env {
   S3_CLIENT: S3Client;
-  DOGSTUFF: KVNamespace;
-  R2_API: string;
-  R2_BUCKET: string;
-  R2_ACCESS_KEY_ID: string;
-  R2_SECRET_ACCESS_KEY: string;
 }
 
 export function getClient(env: Env): S3Client {
