@@ -6,7 +6,6 @@ orbs:
 jobs:
   test:
     docker:
-      # Wrangler 4 needs Node >= 22.12; "lts" tracks the current LTS release
       - image: cimg/node:lts
     steps:
       - checkout
