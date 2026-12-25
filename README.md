@@ -91,14 +91,6 @@ List random sub breed.
 
 List 10 random sub breeds.
 
-#### /breed/{breed}
-
-Get main breed info (data is incomplete, see content folder).
-
-#### /breed/{breed}/{breed2}
-
-Get sub breed info (data is incomplete, see content folder).
-
 #### /breeds/image/random
 
 Random image from any breed.
